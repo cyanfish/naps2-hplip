@@ -702,7 +702,11 @@ if test "$class_driver" = "no" && test "$hpijs_only_build" = "no" && test "$hpcu
       AC_CHECK_HEADERS(usb.h, ,[AC_MSG_ERROR([cannot find libusb-devel support], 11)])
    else
       AC_CHECK_LIB([usb-1.0], [libusb_init], [LIBS="$LIBS"], [AC_MSG_ERROR([cannot find libusb 1.0 support], 2)])
-      AC_CHECK_HEADERS(libusb-1.0/libusb.h, ,[AC_MSG_ERROR([cannot find libusb-1.0-devel support], 11)])
+      dnl The code includes <libusb.h> (io/hpmud/musb.h); libusb-1.0/libusb.h
+      dnl only exists in the installed layout, not in a libusb source tree, so
+      dnl fall back to probing the header the code actually uses.
+      AC_CHECK_HEADERS(libusb-1.0/libusb.h, ,
+         [AC_CHECK_HEADERS(libusb.h, ,[AC_MSG_ERROR([cannot find libusb-1.0-devel support], 11)])])
    fi
 fi
 
